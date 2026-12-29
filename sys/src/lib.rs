@@ -13,10 +13,11 @@ use ::core::ptr;
 pub const SIZE_T_ERROR: &str =
     "conversion between C type 'size_t' and Rust type 'usize' overflowed.";
 
+#[cfg(feature = "bindgen")]
 include!(concat!(env!("OUT_DIR"), "/bindings.rs"));
 
 #[cfg(not(feature = "bindgen"))]
-include!(concat!("bindings/", bindings_env!("TARGET"), ".rs"));
+include!(concat!("bindings/", env!("RQUICKJS_SYS_TARGET"), ".rs"));
 
 #[cfg(target_pointer_width = "64")]
 include!("inlines/ptr_64.rs");

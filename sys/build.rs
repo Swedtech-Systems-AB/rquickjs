@@ -309,7 +309,7 @@ fn feature_to_define(name: impl AsRef<str>) -> String {
 }
 
 #[cfg(not(feature = "bindgen"))]
-fn bindgen<'a, D, H, X, K, V>(out_dir: D, _header_file: H, _defines: X, _add_cflags: Vec<String>)
+fn bindgen<'a, D, H, X, K, V>(_out_dir: D, _header_file: H, _defines: X, _add_cflags: Vec<String>)
 where
     D: AsRef<Path>,
     H: AsRef<Path>,
@@ -334,17 +334,9 @@ where
         );
     }
 
-    let bindings_file = out_dir.as_ref().join("bindings.rs");
-
-    fs::write(
-        bindings_file,
-        format!(
-            r#"macro_rules! bindings_env {{
-                ("TARGET") => {{ "{target}" }};
-            }}"#
-        ),
-    )
-    .unwrap();
+    // By name and not in a file of OUT_DIR: its path would be in the metadata of the crate, which would differ in
+    // every build directory.
+    println!("cargo:rustc-env=RQUICKJS_SYS_TARGET={target}");
 }
 
 #[cfg(feature = "bindgen")]
